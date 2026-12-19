@@ -45,7 +45,3 @@ Covers 1,000 random draws (all valid), the infeasible case, and 500 random dropo
 1. Push this repo to GitHub.
 2. In the AWS Amplify console, create an app from the repo. `amplify.yml` builds the backend and the frontend.
 3. Open the generated URL, sign up, create a group, share the code.
-
-## AI tools used
-
-Claude Code (Anthropic) was used to plan, write and test this project.
