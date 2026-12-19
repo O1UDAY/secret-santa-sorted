@@ -1,0 +1,174 @@
+import type { Schema } from '../../data/resource';
+import { Amplify } from 'aws-amplify';
+import { generateClient } from 'aws-amplify/data';
+import { getAmplifyDataClientConfig } from '@aws-amplify/backend/function/runtime';
+import { env } from '$amplify/env/santa';
+import { draw, handleDropout, DrawError, type Assignments, type Pair } from './logic';
+
+// Amplify's deep model types overflow the compiler when compared across functions.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type Db = any;
+let client: ReturnType<typeof generateClient<Schema>> | undefined;
+async function db(): Promise<Db> {
+  if (!client) {
+    const { resourceConfig, libraryOptions } = await getAmplifyDataClientConfig(env);
+    Amplify.configure(resourceConfig, libraryOptions);
+    client = generateClient<Schema>({ authMode: 'iam' });
+  }
+  return client;
+}
+
+class UserError extends Error {}
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+async function listAll(fn: (token?: string | null) => Promise<{ data: any[]; nextToken?: string | null }>) {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const out: any[] = [];
+  let token: string | null | undefined;
+  do {
+    const r = await fn(token);
+    out.push(...r.data);
+    token = r.nextToken;
+  } while (token);
+  return out;
+}
+
+const newCode = () => {
+  const chars = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+  return Array.from({ length: 6 }, () => chars[Math.floor(Math.random() * chars.length)]).join('');
+};
+
+async function load(c: Db, code: string) {
+  const g = (await c.models.Group.get({ id: code })).data;
+  if (!g) throw new UserError('Group not found. Check the code.');
+  const [members, exclusions, assigns] = await Promise.all([
+    listAll((t) => c.models.Member.list({ filter: { groupId: { eq: code } }, nextToken: t })),
+    listAll((t) => c.models.Exclusion.list({ filter: { groupId: { eq: code } }, nextToken: t })),
+    listAll((t) => c.models.Assignment.list({ filter: { groupId: { eq: code } }, nextToken: t })),
+  ]);
+  return { g, members, exclusions, assigns };
+}
+
+async function view(c: Db, code: string, me: string) {
+  const { g, members, exclusions, assigns } = await load(c, code);
+  const mine = members.find((m) => m.userId === me);
+  if (!mine) throw new UserError('You are not in this group.');
+  const nameOf = (id: string) => members.find((m) => m.userId === id)?.name ?? 'Unknown';
+  const isOwner = g.ownerId === me;
+  const myAssign = assigns.find((x) => x.giverId === me);
+  const recipient = myAssign ? members.find((m) => m.userId === myAssign.recipientId) : undefined;
+  return {
+    code,
+    name: g.name,
+    budget: g.budget,
+    status: g.status,
+    isOwner,
+    me,
+    members: members.map((m) => ({ id: m.userId, name: m.name })),
+    // exclusions are organiser-only configuration, not secret pairs
+    exclusions: isOwner
+      ? exclusions.map((e) => ({ id: e.id, a: nameOf(e.memberA), b: nameOf(e.memberB), aId: e.memberA, bId: e.memberB }))
+      : [],
+    myWishlist: mine.wishlist ?? '',
+    // The ONLY pair information any caller ever receives: their own.
+    myRecipient: recipient ? { name: recipient.name, wishlist: recipient.wishlist ?? '' } : null,
+    myRecipientChanged: myAssign?.changed ?? false,
+    drawReady: g.status === 'open' && members.length >= 3,
+  };
+}
+
+export const handler: Schema['santa']['functionHandler'] = async (event) => {
+  const me = (event.identity as { sub?: string } | null)?.sub;
+  if (!me) throw new Error('Not signed in');
+  const p = JSON.parse(event.arguments.payload ?? '{}');
+  const c = await db();
+  const code: string = (p.code ?? '').toString().toUpperCase();
+
+  try {
+    const needOwner = async () => {
+      const { g } = await load(c, code);
+      if (g.ownerId !== me) throw new UserError('Only the organiser can do that.');
+      return g;
+    };
+
+    switch (event.arguments.action) {
+      case 'create': {
+        if (!p.name || !p.myName) throw new UserError('Group name and your name are required.');
+        const id = newCode();
+        await c.models.Group.create({ id, name: String(p.name).slice(0, 60), budget: String(p.budget ?? '').slice(0, 30), ownerId: me, status: 'open' });
+        await c.models.Member.create({ id: `${id}#${me}`, groupId: id, userId: me, name: String(p.myName).slice(0, 40), wishlist: '' });
+        return JSON.stringify(await view(c, id, me));
+      }
+      case 'join': {
+        const { g, members } = await load(c, code);
+        if (g.status !== 'open') throw new UserError('This draw already happened.');
+        if (!p.myName) throw new UserError('Your name is required.');
+        if (!members.some((m) => m.userId === me)) {
+          await c.models.Member.create({ id: `${code}#${me}`, groupId: code, userId: me, name: String(p.myName).slice(0, 40), wishlist: '' });
+        }
+        return JSON.stringify(await view(c, code, me));
+      }
+      case 'get':
+        return JSON.stringify(await view(c, code, me));
+      case 'wishlist': {
+        const { members } = await load(c, code);
+        if (!members.some((m) => m.userId === me)) throw new UserError('You are not in this group.');
+        await c.models.Member.update({ id: `${code}#${me}`, wishlist: String(p.items ?? '').slice(0, 1000) });
+        return JSON.stringify(await view(c, code, me));
+      }
+      case 'exclude': {
+        await needOwner();
+        const { members, exclusions } = await load(c, code);
+        const ids = members.map((m) => m.userId);
+        if (!ids.includes(p.a) || !ids.includes(p.b) || p.a === p.b) throw new UserError('Pick two different members.');
+        const dupe = exclusions.some((e) => (e.memberA === p.a && e.memberB === p.b) || (e.memberA === p.b && e.memberB === p.a));
+        if (!dupe) await c.models.Exclusion.create({ groupId: code, memberA: p.a, memberB: p.b });
+        return JSON.stringify(await view(c, code, me));
+      }
+      case 'unexclude': {
+        await needOwner();
+        await c.models.Exclusion.delete({ id: String(p.id) });
+        return JSON.stringify(await view(c, code, me));
+      }
+      case 'draw': {
+        const g = await needOwner();
+        if (g.status !== 'open') throw new UserError('Already drawn.');
+        const { members, exclusions } = await load(c, code);
+        const pairs: Pair[] = exclusions.map((e) => [e.memberA, e.memberB]);
+        const result = draw(members.map((m) => m.userId), pairs);
+        for (const [giver, recipient] of Object.entries(result)) {
+          await c.models.Assignment.create({ id: `${code}#${giver}`, groupId: code, giverId: giver, recipientId: recipient, changed: false });
+        }
+        await c.models.Group.update({ id: code, status: 'drawn' });
+        return JSON.stringify(await view(c, code, me));
+      }
+      case 'dropout': {
+        const g = await needOwner();
+        const out: string = p.memberId;
+        const { members, exclusions, assigns } = await load(c, code);
+        if (!members.some((m) => m.userId === out)) throw new UserError('Not a member.');
+        if (out === g.ownerId) throw new UserError('The organiser cannot drop out.');
+        if (g.status === 'drawn') {
+          const current: Assignments = Object.fromEntries(assigns.map((x) => [x.giverId, x.recipientId]));
+          const pairs: Pair[] = exclusions.map((e) => [e.memberA, e.memberB]);
+          const r = handleDropout(current, out, pairs); // throws DrawError if the organiser must redraw
+          for (const giver of r.changed) {
+            await c.models.Assignment.update({ id: `${code}#${giver}`, recipientId: r.assignments[giver], changed: true });
+          }
+          await c.models.Assignment.delete({ id: `${code}#${out}` });
+        }
+        for (const e of exclusions.filter((e) => e.memberA === out || e.memberB === out)) {
+          await c.models.Exclusion.delete({ id: e.id });
+        }
+        await c.models.Member.delete({ id: `${code}#${out}` });
+        return JSON.stringify(await view(c, code, me));
+      }
+      default:
+        throw new UserError('Unknown action');
+    }
+  } catch (e) {
+    if (e instanceof UserError || e instanceof DrawError) throw new Error(e.message);
+    console.error(e);
+    throw new Error('Something went wrong. Try again.');
+  }
+};
