@@ -13,31 +13,34 @@ const schema = a
       budget: a.string(),
       ownerId: a.string().required(),
       status: a.string().required(), // 'open' | 'drawn'
-    }).authorization((allow) => [allow.resource(santa)]),
+    }).authorization((allow) => [allow.owner()]),
     Member: a.model({
       groupId: a.string().required(),
       userId: a.string().required(),
       name: a.string().required(),
       wishlist: a.string(),
-    }).authorization((allow) => [allow.resource(santa)]),
+    }).authorization((allow) => [allow.owner()]),
     Exclusion: a.model({
       groupId: a.string().required(),
       memberA: a.string().required(),
       memberB: a.string().required(),
-    }).authorization((allow) => [allow.resource(santa)]),
+    }).authorization((allow) => [allow.owner()]),
     Assignment: a.model({
       groupId: a.string().required(),
       giverId: a.string().required(),
       recipientId: a.string().required(),
       changed: a.boolean(),
-    }).authorization((allow) => [allow.resource(santa)]),
+    }).authorization((allow) => [allow.owner()]),
     santa: a
       .mutation()
       .arguments({ action: a.string().required(), payload: a.string() })
       .returns(a.string())
       .authorization((allow) => [allow.authenticated()])
       .handler(a.handler.function(santa)),
-  });
+  })
+  // The santa Lambda reads and writes every table (IAM). Records it creates have no
+  // owner, so the per-model owner() rules above mean no signed-in user can read them directly.
+  .authorization((allow) => [allow.resource(santa)]);
 
 export type Schema = ClientSchema<typeof schema>;
 
