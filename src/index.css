@@ -272,7 +272,7 @@ button:disabled { opacity: .5; cursor: not-allowed; box-shadow: none; }
 .auth-head { text-align: center; padding: 8px 24px 26px; }
 .auth-head h1 { font-size: 2rem; color: #fff; margin-top: 10px; }
 .auth-head p { color: #cfe3da; margin-top: 8px; }
-.authwrap button { margin-top: 0; }
+.authwrap .amplify-button { margin-top: 0; }
 .authwrap .amplify-button--primary { font-weight: 700; }
 
 /* ---------- small screens + motion ---------- */
