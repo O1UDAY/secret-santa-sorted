@@ -24,3 +24,12 @@ export async function santa(action: string, payload: Record<string, unknown> = {
   if (errors?.length) throw new Error(errors[0].message);
   return JSON.parse(data as string) as View;
 }
+
+export type MyGroup = { code: string; name: string; status: string };
+
+export async function myGroups(): Promise<MyGroup[]> {
+  client ??= generateClient<Schema>();
+  const { data, errors } = await client.mutations.santa({ action: 'mine', payload: '{}' });
+  if (errors?.length) throw new Error(errors[0].message);
+  return JSON.parse(data as string) as MyGroup[];
+}

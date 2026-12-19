@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Authenticator } from '@aws-amplify/ui-react';
-import { santa, type View } from './api';
+import { santa, myGroups, type MyGroup, type View } from './api';
 
 function Group({ code, onLeave }: { code: string; onLeave: () => void }) {
   const [v, setV] = useState<View | null>(null);
@@ -37,6 +37,7 @@ function Group({ code, onLeave }: { code: string; onLeave: () => void }) {
   return (
     <main>
       <button className="link" onClick={onLeave}>← All groups</button>
+      <button className="small" disabled={busy} onClick={() => run('get')}>Refresh</button>
       <h1>🎁 {v.name}</h1>
       <p className="muted">Budget: {v.budget || 'not set'} · {v.members.length} people · {v.status === 'open' ? 'Waiting to draw' : 'Drawn'}</p>
       {err && <p className="error" role="alert">{err}</p>}
@@ -135,6 +136,8 @@ function Home({ onOpen }: { onOpen: (code: string) => void }) {
   const [code, setCode] = useState(initial);
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
+  const [groups, setGroups] = useState<MyGroup[]>([]);
+  useEffect(() => { myGroups().then(setGroups).catch(() => {}); }, []);
 
   const go = async (action: 'create' | 'join') => {
     setBusy(true);
@@ -154,6 +157,17 @@ function Home({ onOpen }: { onOpen: (code: string) => void }) {
       <h1>🎅 Secret Santa, Sorted</h1>
       <p className="muted">Exclusions that hold, private wishlists, and late dropouts that do not spoil the surprise.</p>
       {err && <p className="error" role="alert">{err}</p>}
+      {groups.length > 0 && (
+        <section>
+          <h2>Your groups</h2>
+          <ul>
+            {groups.map((g) => (
+              <li key={g.code}>{g.name} <span className="muted">({g.status === 'open' ? 'waiting' : 'drawn'})</span>
+                <button className="small" onClick={() => onOpen(g.code)}>Open</button></li>
+            ))}
+          </ul>
+        </section>
+      )}
       <section>
         <label>Your name<input value={myName} onChange={(e) => setMyName(e.target.value)} placeholder="Asha" /></label>
       </section>
@@ -173,9 +187,9 @@ function Home({ onOpen }: { onOpen: (code: string) => void }) {
 }
 
 function Shell({ signOut }: { signOut?: () => void }) {
-  const [code, setCode] = useState<string | null>(() => sessionStorage.getItem('santa-code'));
+  const [code, setCode] = useState<string | null>(() => localStorage.getItem('santa-code'));
   const open = (c: string | null) => {
-    if (c) sessionStorage.setItem('santa-code', c); else sessionStorage.removeItem('santa-code');
+    if (c) localStorage.setItem('santa-code', c); else localStorage.removeItem('santa-code');
     setCode(c);
   };
   return (

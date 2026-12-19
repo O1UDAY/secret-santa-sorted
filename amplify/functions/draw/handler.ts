@@ -101,12 +101,22 @@ export const handler: Schema['santa']['functionHandler'] = async (event) => {
       }
       case 'join': {
         const { g, members } = await load(c, code);
-        if (g.status !== 'open') throw new UserError('This draw already happened.');
-        if (!p.myName) throw new UserError('Your name is required.');
-        if (!members.some((m) => m.userId === me)) {
+        const already = members.some((m) => m.userId === me);
+        if (!already && g.status !== 'open') throw new UserError('This draw already happened.');
+        if (!already && !p.myName) throw new UserError('Your name is required.');
+        if (!already) {
           await c.models.Member.create({ id: `${code}#${me}`, groupId: code, userId: me, name: String(p.myName).slice(0, 40), wishlist: '' });
         }
         return JSON.stringify(await view(c, code, me));
+      }
+      case 'mine': {
+        const mems = await listAll((t) => c.models.Member.list({ filter: { userId: { eq: me } }, nextToken: t }));
+        const groups = [];
+        for (const m of mems) {
+          const g = (await c.models.Group.get({ id: m.groupId })).data;
+          if (g) groups.push({ code: g.id, name: g.name, status: g.status });
+        }
+        return JSON.stringify(groups);
       }
       case 'get':
         return JSON.stringify(await view(c, code, me));
