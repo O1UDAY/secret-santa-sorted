@@ -12,7 +12,7 @@ Built for **WeMakeDevs × AWS Winter Hacks 2026** (idea: "Secret Santa, Sorted")
 
 ## Privacy design
 
-The database tables are reachable **only by one Lambda** (`allow.resource`). The browser has a single authenticated mutation, `santa`. The Lambda returns each caller:
+The database tables are written **only by one Lambda** (`allow.resource`). Clients get read-only `owner()` rules, and the Lambda creates rows with no owner, so no signed-in user can read or write them directly. The browser has a single authenticated mutation, `santa`. The Lambda returns each caller:
 - the member names (no pairs),
 - their own wishlist,
 - **only their own recipient** and that recipient's wishlist.
@@ -38,7 +38,7 @@ npm install
 npm test
 ```
 
-Covers 1,000 random draws (all valid), the infeasible case, and 500 random dropouts (still valid, at most two people changed, everyone else untouched).
+Needs 5 or more people once you add exclusions (with 3 or 4 people a single exclusion can make the draw impossible, and the app says so). Covers 1,000 random draws (all valid), the infeasible case, and 500 random dropouts (still valid, at most two people changed, everyone else untouched).
 
 ## Run it
 

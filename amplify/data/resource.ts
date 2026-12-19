@@ -13,24 +13,24 @@ const schema = a
       budget: a.string(),
       ownerId: a.string().required(),
       status: a.string().required(), // 'open' | 'drawn'
-    }).authorization((allow) => [allow.owner()]),
+    }).authorization((allow) => [allow.owner().to(['read'])]),
     Member: a.model({
       groupId: a.string().required(),
       userId: a.string().required(),
       name: a.string().required(),
       wishlist: a.string(),
-    }).authorization((allow) => [allow.owner()]),
+    }).authorization((allow) => [allow.owner().to(['read'])]),
     Exclusion: a.model({
       groupId: a.string().required(),
       memberA: a.string().required(),
       memberB: a.string().required(),
-    }).authorization((allow) => [allow.owner()]),
+    }).authorization((allow) => [allow.owner().to(['read'])]),
     Assignment: a.model({
       groupId: a.string().required(),
       giverId: a.string().required(),
       recipientId: a.string().required(),
       changed: a.boolean(),
-    }).authorization((allow) => [allow.owner()]),
+    }).authorization((allow) => [allow.owner().to(['read'])]),
     santa: a
       .mutation()
       .arguments({ action: a.string().required(), payload: a.string() })
