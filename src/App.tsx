@@ -105,6 +105,16 @@ function Group({ code, onLeave }: { code: string; onLeave: () => void }) {
         </section>
       )}
 
+      {v.isOwner && v.status === 'drawn' && (
+        <section>
+          <h2>Organiser</h2>
+          <p className="muted">Start over if a dropout left no valid fix, or you changed the exclusions. Everyone gets new picks.</p>
+          <button className="danger" disabled={busy} onClick={() => confirm('Clear all picks and draw again? Everyone gets a new pick.') && run('redraw')}>
+            Reset and redraw
+          </button>
+        </section>
+      )}
+
       {v.status === 'drawn' && (
         <section className="reveal">
           <h2>Your Secret Santa pick</h2>

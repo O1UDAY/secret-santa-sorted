@@ -152,6 +152,16 @@ export const handler: Schema['santa']['functionHandler'] = async (event) => {
         await c.models.Group.update({ id: code, status: 'drawn' });
         return JSON.stringify(await view(c, code, me));
       }
+      case 'redraw': {
+        const g = await needOwner();
+        if (g.status !== 'drawn') throw new UserError('Nothing to redraw yet.');
+        const { assigns } = await load(c, code);
+        for (const x of assigns) {
+          await c.models.Assignment.delete({ id: x.id });
+        }
+        await c.models.Group.update({ id: code, status: 'open' });
+        return JSON.stringify(await view(c, code, me));
+      }
       case 'dropout': {
         const g = await needOwner();
         const out: string = p.memberId;

@@ -8,7 +8,7 @@ Built for **WeMakeDevs × AWS Winter Hacks 2026** (idea: "Secret Santa, Sorted")
 
 **1. A valid draw with off-limits pairs.** `amplify/functions/draw/logic.ts` builds the allowed graph (no self-pairs, no excluded pairs) and finds a full permutation with randomised backtracking, most-constrained givers first. If no valid draw exists it says so ("too many exclusions") instead of looping.
 
-**2. A late dropout without revealing assignments.** If X drops, X's giver G takes over X's recipient R, and only G sees a new name. If G→R is forbidden, G swaps with one other pair A→B so that G→B and A→R are both allowed, and only G and A are affected. If no local fix exists, the organiser is asked to redraw. Affected people see a "your pick changed" notice; nobody else learns anything.
+**2. A late dropout without revealing assignments.** If X drops, X's giver G takes over X's recipient R, and only G sees a new name. If G→R is forbidden, G swaps with one other pair A→B so that G→B and A→R are both allowed, and only G and A are affected. If no local fix exists, the organiser can use "Reset and redraw". Affected people see a "your pick changed" notice; nobody else learns anything.
 
 ## Privacy design
 
