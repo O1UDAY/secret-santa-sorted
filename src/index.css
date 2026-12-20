@@ -48,6 +48,7 @@ code { background: rgba(0, 0, 0, .08); padding: 1px 5px; border-radius: 4px; }
   font-variation-settings: 'SOFT' 100;
 }
 .ribbon {
+  position: relative; z-index: 6;
   height: 12px;
   background:
     repeating-linear-gradient(90deg, transparent 0 14px, rgba(255, 255, 255, .28) 14px 16px),
@@ -292,3 +293,36 @@ button:disabled { opacity: .5; cursor: not-allowed; box-shadow: none; }
 
 .rowbtns { display: flex; gap: 8px; }
 .mygroups .small.ghost { border-color: rgba(255, 255, 255, .45); color: #fff; }
+
+/* ---------- Christmas decor ---------- */
+.snow { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 60; }
+.flake {
+  position: absolute; top: -14px; left: var(--x);
+  width: var(--s); height: var(--s); border-radius: 50%;
+  background: #fff; opacity: var(--o);
+  box-shadow: 0 0 4px rgba(255, 255, 255, .55);
+  animation: fall var(--d) linear var(--delay) infinite;
+}
+@keyframes fall { to { transform: translate3d(var(--drift), 108vh, 0); } }
+
+.bells { position: absolute; inset: 0; pointer-events: none; }
+.bell { position: absolute; top: 8px; display: block; transform-origin: 50% 0; animation: sway 4.2s ease-in-out infinite alternate; }
+.bell.b1 { left: max(14px, calc(50% - 560px)); }
+.bell.b2 { right: max(14px, calc(50% - 560px)); animation-duration: 5s; animation-delay: -1.6s; }
+.bell svg { display: block; filter: drop-shadow(0 3px 3px rgba(0, 0, 0, .3)); }
+@keyframes sway { from { transform: rotate(-9deg); } to { transform: rotate(9deg); } }
+
+.side { position: relative; padding-top: 58px; }
+.santa { position: absolute; top: 0; right: 34px; z-index: 0; }
+.side .sheet { position: relative; z-index: 1; }
+.tree { display: block; margin: 26px auto 0; filter: drop-shadow(0 10px 10px rgba(0, 0, 0, .25)); }
+.light { animation: twinkle 1.9s ease-in-out infinite; }
+@keyframes twinkle { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+
+@media (max-width: 700px) {
+  .bells { display: none; }
+  .tree { width: 120px; height: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .snow { display: none; }
+}

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Authenticator } from '@aws-amplify/ui-react';
 import { santa, myGroups, type MyGroup, type View } from './api';
+import { Bells, Santa, Snow, Tree } from './Decor';
 
 function GiftIcon({ size = 28 }: { size?: number }) {
   return (
@@ -317,6 +318,8 @@ function Home({ onOpen }: { onOpen: (code: string) => void }) {
         )}
       </div>
 
+      <div className="side">
+      <Santa />
       <div className="sheet">
         <div className="tabs" role="tablist">
           <button role="tab" aria-selected={mode === 'create'} className={mode === 'create' ? 'on' : ''} onClick={() => setMode('create')}>Start a group</button>
@@ -345,6 +348,8 @@ function Home({ onOpen }: { onOpen: (code: string) => void }) {
           </>
         )}
       </div>
+      <Tree />
+      </div>
     </main>
   );
 }
@@ -363,7 +368,7 @@ function Shell({ signOut }: { signOut?: () => void }) {
         </a>
         <button className="small ghost" onClick={signOut}>Sign out</button>
       </header>
-      <div className="ribbon" aria-hidden="true" />
+      <div className="ribbon" aria-hidden="true"><Bells /></div>
       {code ? <Group code={code} onLeave={() => open(null)} /> : <Home onOpen={open} />}
     </>
   );
@@ -392,6 +397,7 @@ export default function App({ configured }: { configured: boolean }) {
   }
   return (
     <div className="authwrap">
+      <Snow />
       <Authenticator components={authComponents}>
         {({ signOut }) => <Shell signOut={signOut} />}
       </Authenticator>

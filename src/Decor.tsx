@@ -1,0 +1,105 @@
+import { useMemo } from 'react';
+
+/** Soft snowfall. Fixed, never intercepts clicks, hidden for reduced-motion users. */
+export function Snow({ count = 44 }: { count?: number }) {
+  const flakes = useMemo(() => {
+    let seed = 7;
+    const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    return Array.from({ length: count }, (_, i) => ({
+      i,
+      x: rnd() * 100,
+      s: 3 + rnd() * 5,
+      o: 0.45 + rnd() * 0.45,
+      d: 9 + rnd() * 12,
+      delay: -rnd() * 20,
+      drift: (rnd() - 0.5) * 120,
+    }));
+  }, [count]);
+  return (
+    <div className="snow" aria-hidden="true">
+      {flakes.map((f) => (
+        <span
+          key={f.i}
+          className="flake"
+          style={{
+            ['--x' as string]: `${f.x}%`,
+            ['--s' as string]: `${f.s}px`,
+            ['--o' as string]: f.o,
+            ['--d' as string]: `${f.d}s`,
+            ['--delay' as string]: `${f.delay}s`,
+            ['--drift' as string]: `${f.drift}px`,
+          }}
+        />
+      ))}
+    </div>
+  );
+}
+
+function Bell() {
+  return (
+    <svg viewBox="0 0 44 66" width="34" height="51">
+      <line x1="22" y1="0" x2="22" y2="12" stroke="#c98f1e" strokeWidth="2" />
+      <circle cx="22" cy="13" r="3.5" fill="#f0be52" stroke="#c98f1e" strokeWidth="1.5" />
+      <path d="M22 14c-11 2-13 15-14 26l-4 7h36l-4-7c-1-11-3-24-14-26z" fill="#f0be52" stroke="#c98f1e" strokeWidth="2" strokeLinejoin="round" />
+      <path d="M14 22c-2 6-3 12-3 18" fill="none" stroke="#fff6d6" strokeWidth="2" strokeLinecap="round" opacity=".7" />
+      <rect x="3" y="45" width="38" height="5" rx="2.5" fill="#e3a83b" stroke="#c98f1e" strokeWidth="1.5" />
+      <circle cx="22" cy="56" r="5" fill="#e3a83b" stroke="#c98f1e" strokeWidth="1.5" />
+      <path d="M22 6c-3-5-9-4-9 0s6 4 9 0zm0 0c3-5 9-4 9 0s-6 4-9 0z" fill="#b8203a" opacity=".95" />
+    </svg>
+  );
+}
+
+/** Two golden bells that hang from the ribbon and sway. */
+export function Bells() {
+  return (
+    <div className="bells" aria-hidden="true">
+      <span className="bell b1"><Bell /></span>
+      <span className="bell b2"><Bell /></span>
+    </div>
+  );
+}
+
+/** Santa peeking over the top of the sign-up card. */
+export function Santa() {
+  return (
+    <svg className="santa" viewBox="0 0 120 110" width="92" height="84" aria-hidden="true">
+      <ellipse cx="60" cy="60" rx="33" ry="26" fill="#f6c9a4" />
+      <path d="M22 60c-4 34 22 46 38 46s42-12 38-46z" fill="#fff" />
+      <path d="M22 46C24 12 70 2 92 20c6 6 8 16 6 26z" fill="#c8102e" />
+      <rect x="15" y="42" width="90" height="15" rx="7.5" fill="#fff" />
+      <circle cx="94" cy="16" r="9" fill="#fff" />
+      <circle cx="47" cy="63" r="3.2" fill="#26201a" />
+      <circle cx="73" cy="63" r="3.2" fill="#26201a" />
+      <path d="M41 56q6-4 11 0M68 56q6-4 11 0" fill="none" stroke="#fff" strokeWidth="2.5" strokeLinecap="round" />
+      <circle cx="39" cy="71" r="5" fill="#f08d8d" opacity=".55" />
+      <circle cx="81" cy="71" r="5" fill="#f08d8d" opacity=".55" />
+      <circle cx="60" cy="70" r="5.5" fill="#e8806c" />
+      <path d="M60 76c-9-6-24-2-22 8 3 8 16 4 22-3 6 7 19 11 22 3 2-10-13-14-22-8z" fill="#fff" />
+    </svg>
+  );
+}
+
+/** A small Christmas tree with twinkling lights and presents. */
+export function Tree() {
+  const lights: [number, number, string][] = [
+    [66, 58, '#e8505b'], [96, 84, '#f0be52'], [52, 108, '#f0be52'], [104, 124, '#e8505b'],
+    [72, 140, '#ffffff'], [120, 150, '#f0be52'], [44, 152, '#e8505b'], [88, 52, '#ffffff'],
+  ];
+  return (
+    <svg className="tree" viewBox="0 -8 160 214" width="168" height="225" aria-hidden="true">
+      <rect x="71" y="164" width="18" height="24" rx="2" fill="#6b4226" />
+      <path d="M80 62L20 162h120z" fill="#176b45" />
+      <path d="M80 34L32 116h96z" fill="#1f8a58" />
+      <path d="M80 8L42 76h76z" fill="#2aa36b" />
+      <path d="M80 -6l4.5 9.5 10.5 1.4-7.7 7.2 2 10.4L80 17.3l-9.3 4.7 2-10.4-7.7-7.2 10.5-1.4z" fill="#f0be52" stroke="#c98f1e" strokeWidth="1" />
+      {lights.map(([x, y, c], i) => (
+        <circle key={i} className="light" style={{ animationDelay: `${(i % 4) * 0.45}s` }} cx={x} cy={y} r="4.5" fill={c} />
+      ))}
+      <rect x="14" y="174" width="34" height="26" rx="2" fill="#b8203a" />
+      <rect x="28" y="174" width="6" height="26" fill="#f0be52" />
+      <rect x="14" y="184" width="34" height="5" fill="#f0be52" opacity=".9" />
+      <rect x="112" y="182" width="30" height="18" rx="2" fill="#f0be52" />
+      <rect x="124" y="182" width="6" height="18" fill="#b8203a" />
+    </svg>
+  );
+}
