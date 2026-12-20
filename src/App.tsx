@@ -215,6 +215,24 @@ function Group({ code, onLeave }: { code: string; onLeave: () => void }) {
             </section>
           )}
 
+          {v.isOwner && (
+            <section className="panel">
+              <h2>Delete this group</h2>
+              <p className="muted">Removes the group, every pick and every wishlist for everyone. This cannot be undone.</p>
+              <button
+                className="danger"
+                disabled={busy}
+                onClick={async () => {
+                  if (!confirm(`Delete "${v.name}" for everyone? This cannot be undone.`)) return;
+                  setBusy(true);
+                  try { await santa('delete', { code }); onLeave(); } catch (e) { setErr(e instanceof Error ? e.message : 'Could not delete the group'); setBusy(false); }
+                }}
+              >
+                Delete group
+              </button>
+            </section>
+          )}
+
           {v.isOwner && v.status === 'drawn' && (
             <section className="panel">
               <h2>Start over</h2>
@@ -275,7 +293,23 @@ function Home({ onOpen }: { onOpen: (code: string) => void }) {
               {groups.map((g) => (
                 <li key={g.code}>
                   <span>{g.name} <em>{g.status === 'open' ? 'waiting to draw' : 'names drawn'}</em></span>
-                  <button className="small" onClick={() => onOpen(g.code)}>Open</button>
+                  <span className="rowbtns">
+                    <button className="small" onClick={() => onOpen(g.code)}>Open</button>
+                    {g.isOwner && (
+                      <button
+                        className="small ghost"
+                        onClick={async () => {
+                          if (!confirm(`Delete "${g.name}" for everyone? This cannot be undone.`)) return;
+                          try {
+                            await santa('delete', { code: g.code });
+                            setGroups((gs) => gs.filter((x) => x.code !== g.code));
+                          } catch (e) { setErr(e instanceof Error ? e.message : 'Could not delete the group'); }
+                        }}
+                      >
+                        Delete
+                      </button>
+                    )}
+                  </span>
                 </li>
               ))}
             </ul>

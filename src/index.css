@@ -289,3 +289,6 @@ button:disabled { opacity: .5; cursor: not-allowed; box-shadow: none; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; }
 }
+
+.rowbtns { display: flex; gap: 8px; }
+.mygroups .small.ghost { border-color: rgba(255, 255, 255, .45); color: #fff; }

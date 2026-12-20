@@ -25,7 +25,7 @@ export async function santa(action: string, payload: Record<string, unknown> = {
   return JSON.parse(data as string) as View;
 }
 
-export type MyGroup = { code: string; name: string; status: string };
+export type MyGroup = { code: string; name: string; status: string; isOwner: boolean };
 
 export async function myGroups(): Promise<MyGroup[]> {
   client ??= generateClient<Schema>();

@@ -114,7 +114,7 @@ export const handler: Schema['santa']['functionHandler'] = async (event) => {
         const groups = [];
         for (const m of mems) {
           const g = (await c.models.Group.get({ id: m.groupId })).data;
-          if (g) groups.push({ code: g.id, name: g.name, status: g.status });
+          if (g) groups.push({ code: g.id, name: g.name, status: g.status, isOwner: g.ownerId === me });
         }
         return JSON.stringify(groups);
       }
@@ -161,6 +161,15 @@ export const handler: Schema['santa']['functionHandler'] = async (event) => {
         }
         await c.models.Group.update({ id: code, status: 'open' });
         return JSON.stringify(await view(c, code, me));
+      }
+      case 'delete': {
+        await needOwner();
+        const { members, exclusions, assigns } = await load(c, code);
+        for (const x of assigns) await c.models.Assignment.delete({ id: x.id });
+        for (const x of exclusions) await c.models.Exclusion.delete({ id: x.id });
+        for (const x of members) await c.models.Member.delete({ id: x.id });
+        await c.models.Group.delete({ id: code });
+        return JSON.stringify({ deleted: true });
       }
       case 'dropout': {
         const g = await needOwner();
