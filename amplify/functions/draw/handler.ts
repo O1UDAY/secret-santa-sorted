@@ -3,7 +3,7 @@ import { Amplify } from 'aws-amplify';
 import { generateClient } from 'aws-amplify/data';
 import { getAmplifyDataClientConfig } from '@aws-amplify/backend/function/runtime';
 import { env } from '$amplify/env/santa';
-import { draw, handleDropout, DrawError, type Assignments, type Pair } from './logic';
+import { draw, handleDropout, buildChat, DrawError, type Assignments, type Pair } from './logic';
 
 // Amplify's deep model types overflow the compiler when compared across functions.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -47,6 +47,15 @@ async function load(c: Db, code: string) {
     listAll((t) => c.models.Assignment.list({ filter: { groupId: { eq: code } }, nextToken: t })),
   ]);
   return { g, members, exclusions, assigns };
+}
+
+async function loadMessages(c: Db, code: string) {
+  const rows = await listAll((t) => c.models.Message.list({ filter: { groupId: { eq: code } }, nextToken: t }));
+  return rows.map((r) => ({ id: r.id as string, giverId: r.giverId as string, recipientId: r.recipientId as string, fromGiver: !!r.fromGiver, text: r.text as string, at: String(r.createdAt ?? '') }));
+}
+
+async function wipeMessages(c: Db, code: string) {
+  for (const m of await loadMessages(c, code)) await c.models.Message.delete({ id: m.id });
 }
 
 async function view(c: Db, code: string, me: string) {
@@ -159,8 +168,45 @@ export const handler: Schema['santa']['functionHandler'] = async (event) => {
         for (const x of assigns) {
           await c.models.Assignment.delete({ id: x.id });
         }
+        await wipeMessages(c, code);
         await c.models.Group.update({ id: code, status: 'open' });
         return JSON.stringify(await view(c, code, me));
+      }
+      case 'chat_get': {
+        const { g, members, assigns } = await load(c, code);
+        if (!members.some((m) => m.userId === me)) throw new UserError('You are not in this group.');
+        if (g.status !== 'drawn') return JSON.stringify({ asSanta: [], asGiftee: [], giftee: null });
+        const map: Assignments = Object.fromEntries(assigns.map((x) => [x.giverId, x.recipientId]));
+        const chat = buildChat(me, map, await loadMessages(c, code));
+        const gifteeName = members.find((m) => m.userId === map[me])?.name ?? null;
+        return JSON.stringify({ ...chat, giftee: gifteeName });
+      }
+      case 'chat_send': {
+        const { g, members, assigns } = await load(c, code);
+        if (!members.some((m) => m.userId === me)) throw new UserError('You are not in this group.');
+        if (g.status !== 'drawn') throw new UserError('Chat opens after the draw.');
+        const text = String(p.text ?? '').trim().slice(0, 300);
+        if (!text) throw new UserError('Write a message first.');
+        const map: Assignments = Object.fromEntries(assigns.map((x) => [x.giverId, x.recipientId]));
+        let giverId: string;
+        let recipientId: string;
+        let fromGiver: boolean;
+        if (p.as === 'santa') {
+          giverId = me; recipientId = map[me]; fromGiver = true;
+        } else {
+          const gv = assigns.find((x) => x.recipientId === me);
+          if (!gv) throw new UserError('Nobody is gifting you yet.');
+          giverId = gv.giverId; recipientId = me; fromGiver = false;
+        }
+        if (!recipientId) throw new UserError('You have no pick yet.');
+        const rows = await loadMessages(c, code);
+        if (rows.filter((r) => r.giverId === giverId && r.recipientId === recipientId).length >= 50) {
+          throw new UserError('This chat is full.');
+        }
+        await c.models.Message.create({ groupId: code, giverId, recipientId, fromGiver, text });
+        const chat = buildChat(me, map, await loadMessages(c, code));
+        const gifteeName = members.find((m) => m.userId === map[me])?.name ?? null;
+        return JSON.stringify({ ...chat, giftee: gifteeName });
       }
       case 'delete': {
         await needOwner();
@@ -168,6 +214,7 @@ export const handler: Schema['santa']['functionHandler'] = async (event) => {
         for (const x of assigns) await c.models.Assignment.delete({ id: x.id });
         for (const x of exclusions) await c.models.Exclusion.delete({ id: x.id });
         for (const x of members) await c.models.Member.delete({ id: x.id });
+        await wipeMessages(c, code);
         await c.models.Group.delete({ id: code });
         return JSON.stringify({ deleted: true });
       }

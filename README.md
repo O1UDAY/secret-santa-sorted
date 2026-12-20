@@ -45,3 +45,7 @@ Needs 5 or more people once you add exclusions (with 3 or 4 people a single excl
 1. Push this repo to GitHub.
 2. In the AWS Amplify console, create an app from the repo. `amplify.yml` builds the backend and the frontend.
 3. Open the generated URL, sign up, create a group, share the code.
+
+## Secret chat
+
+After the draw, a Santa and their giftee can message each other anonymously. The Lambda is the only thing that maps a message to a person: the giftee sees "Your Secret Santa" with no id or name, the organiser cannot read any chat, and a dropout or swap never reveals who the new Santa is. Chat is wiped only on redraw or group delete. The pure thread-building logic is unit tested.

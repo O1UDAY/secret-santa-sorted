@@ -33,3 +33,13 @@ export async function myGroups(): Promise<MyGroup[]> {
   if (errors?.length) throw new Error(errors[0].message);
   return JSON.parse(data as string) as MyGroup[];
 }
+
+export type ChatLine = { from: 'me' | 'santa' | 'giftee'; text: string; at: string };
+export type Chat = { asSanta: ChatLine[]; asGiftee: ChatLine[]; giftee: string | null };
+
+export async function chat(action: 'chat_get' | 'chat_send', payload: Record<string, unknown>): Promise<Chat> {
+  client ??= generateClient<Schema>();
+  const { data, errors } = await client.mutations.santa({ action, payload: JSON.stringify(payload) });
+  if (errors?.length) throw new Error(errors[0].message);
+  return JSON.parse(data as string) as Chat;
+}

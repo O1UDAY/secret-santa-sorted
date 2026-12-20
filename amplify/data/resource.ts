@@ -31,6 +31,13 @@ const schema = a
       recipientId: a.string().required(),
       changed: a.boolean(),
     }).authorization((allow) => [allow.owner().to(['read'])]),
+    Message: a.model({
+      groupId: a.string().required(),
+      giverId: a.string().required(),
+      recipientId: a.string().required(),
+      fromGiver: a.boolean().required(),
+      text: a.string().required(),
+    }).authorization((allow) => [allow.owner().to(['read'])]),
     santa: a
       .mutation()
       .arguments({ action: a.string().required(), payload: a.string() })

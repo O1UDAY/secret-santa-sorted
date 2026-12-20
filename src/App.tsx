@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Authenticator } from '@aws-amplify/ui-react';
 import { santa, myGroups, type MyGroup, type View } from './api';
-import { Bells, Santa, Snow, Tree } from './Decor';
+import { Bells, Lights, Santa, Snow, Tree } from './Decor';
+import { ChatPanel } from './Chat';
 
 function GiftIcon({ size = 28 }: { size?: number }) {
   return (
@@ -178,6 +179,8 @@ function Group({ code, onLeave }: { code: string; onLeave: () => void }) {
               )}
             </section>
           )}
+
+          {v.status === 'drawn' && v.myRecipient && <ChatPanel code={code} />}
 
           {v.isOwner && v.status === 'open' && (
             <section className="panel">
@@ -378,6 +381,8 @@ const authComponents = {
   Header() {
     return (
       <div className="auth-head">
+        <Lights />
+        <div className="auth-trees"><Tree /><Tree /></div>
         <GiftIcon size={44} />
         <h1>Secret Santa, Sorted</h1>
         <p>Sign in to draw names with your friends.</p>

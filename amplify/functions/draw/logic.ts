@@ -99,3 +99,34 @@ export function handleDropout(
   }
   throw new DrawError('No local fix for this dropout. Redraw.');
 }
+
+// ---------- anonymous chat between a Santa and their giftee ----------
+export type ChatRow = { giverId: string; recipientId: string; fromGiver: boolean; text: string; at: string };
+export type ChatLine = { from: 'me' | 'santa' | 'giftee'; text: string; at: string };
+export type ChatView = {
+  /** Thread with the person I am gifting. */
+  asSanta: ChatLine[];
+  /** Thread with whoever is gifting me. Never carries an id or a name. */
+  asGiftee: ChatLine[];
+};
+
+/**
+ * Builds what ONE caller may see. Rows are mapped to plain lines, so no giver id,
+ * recipient id or name can leak to the client.
+ * - Giver side: only messages of the pair (me, my current recipient).
+ * - Giftee side: every message addressed to me, all labelled "santa". Messages from an
+ *   earlier Santa stay, so a dropout or swap never shows who the new Santa is.
+ */
+export function buildChat(me: string, assignments: Assignments, rows: ChatRow[]): ChatView {
+  const myRecipient = assignments[me];
+  const byTime = (a: ChatRow, b: ChatRow) => a.at.localeCompare(b.at);
+  const asSanta = rows
+    .filter((r) => r.giverId === me && r.recipientId === myRecipient)
+    .sort(byTime)
+    .map((r) => ({ from: (r.fromGiver ? 'me' : 'giftee') as ChatLine['from'], text: r.text, at: r.at }));
+  const asGiftee = rows
+    .filter((r) => r.recipientId === me)
+    .sort(byTime)
+    .map((r) => ({ from: (r.fromGiver ? 'santa' : 'me') as ChatLine['from'], text: r.text, at: r.at }));
+  return { asSanta, asGiftee };
+}

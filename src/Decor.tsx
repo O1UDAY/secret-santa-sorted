@@ -103,3 +103,31 @@ export function Tree() {
     </svg>
   );
 }
+
+const BULBS = ['#e8505b', '#f0be52', '#4cc38a', '#5bb5e6', '#ff8fb1'];
+
+/** A string of twinkling Christmas lights along the top of the screen. */
+export function Lights() {
+  const segs = Array.from({ length: 26 }, (_, i) => i);
+  return (
+    <div className="lights" aria-hidden="true">
+      {segs.map((i) => (
+        <span className="seg" key={i}>
+          <svg viewBox="0 0 120 30" width="120" height="30">
+            <path d="M0 4Q60 22 120 4" fill="none" stroke="#0a2019" strokeWidth="2" />
+          </svg>
+          {[[24, 10], [60, 13], [96, 10]].map(([x, y], j) => {
+            const c = BULBS[(i * 3 + j) % BULBS.length];
+            return (
+              <span
+                key={j}
+                className="bulb"
+                style={{ left: x - 5, top: y + 1, background: c, boxShadow: `0 0 12px 3px ${c}`, animationDelay: `${((i * 3 + j) % 5) * 0.37}s` }}
+              />
+            );
+          })}
+        </span>
+      ))}
+    </div>
+  );
+}

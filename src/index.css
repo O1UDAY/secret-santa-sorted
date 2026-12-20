@@ -326,3 +326,33 @@ button:disabled { opacity: .5; cursor: not-allowed; box-shadow: none; }
 @media (prefers-reduced-motion: reduce) {
   .snow { display: none; }
 }
+
+/* ---------- sign-in: lights, trees, glow ---------- */
+.lights { position: fixed; top: 0; left: 0; right: 0; height: 48px; overflow: hidden; display: flex; z-index: 3; pointer-events: none; }
+.lights .seg { position: relative; flex: 0 0 120px; height: 30px; }
+.lights .seg svg { display: block; }
+.bulb {
+  position: absolute; width: 10px; height: 15px; border-radius: 50% 50% 50% 50% / 38% 38% 62% 62%;
+  animation: glow 2s ease-in-out infinite;
+}
+.bulb::before { content: ''; position: absolute; left: 2px; top: -4px; width: 6px; height: 5px; background: #0a2019; border-radius: 1px; }
+@keyframes glow { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+.auth-head { position: relative; padding-top: 34px; }
+.auth-head h1 { text-shadow: 0 0 22px rgba(240, 190, 82, .35); }
+.auth-trees { position: fixed; left: 0; right: 0; bottom: 0; display: flex; justify-content: space-between; padding: 0 6vw; pointer-events: none; z-index: 1; }
+.auth-trees .tree { margin: 0; width: 150px; height: auto; opacity: .95; }
+@media (max-width: 900px) { .auth-trees { display: none; } }
+@media (prefers-reduced-motion: reduce) { .bulb { animation: none; } }
+
+/* ---------- secret chat ---------- */
+.chat .tabs { margin-top: 14px; }
+.chat .tabs button { padding: 8px 10px; font-size: .9rem; }
+.bubbles { list-style: none; padding: 0; margin: 4px 0 8px; max-height: 260px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+.bubble { max-width: 82%; padding: 8px 12px; border-radius: 14px; font-size: .95rem; white-space: pre-wrap; word-break: break-word; }
+.bubble-who { display: block; font-size: .72rem; font-weight: 700; opacity: .7; margin-bottom: 1px; }
+.bubble.mine { align-self: flex-end; background: var(--pine); color: #fff; border-bottom-right-radius: 4px; }
+.bubble.theirs { align-self: flex-start; background: #f6e3b8; border-bottom-left-radius: 4px; }
+.chat-empty { margin: 14px 0; }
+.chat-send { display: flex; gap: 8px; align-items: flex-end; }
+.chat-send textarea { margin: 0; resize: none; }
+.chat-send button { margin: 0; }
