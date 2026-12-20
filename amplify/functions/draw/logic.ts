@@ -97,7 +97,7 @@ export function handleDropout(
       return { assignments: next, changed: [G, A] };
     }
   }
-  throw new DrawError('No local fix for this dropout. Redraw.');
+  throw new DrawError('No clean fix for this dropout. With so few people left, the exclusions leave no valid pairing. Remove an exclusion or add a person, then use Reset and redraw.');
 }
 
 // ---------- anonymous chat between a Santa and their giftee ----------
