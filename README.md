@@ -49,3 +49,9 @@ Needs 5 or more people once you add exclusions (with 3 or 4 people a single excl
 ## Secret chat
 
 After the draw, a Santa and their giftee can message each other anonymously. The Lambda is the only thing that maps a message to a person: the giftee sees "Your Secret Santa" with no id or name, the organiser cannot read any chat, and a dropout or swap never reveals who the new Santa is. Chat is wiped only on redraw or group delete. The pure thread-building logic is unit tested.
+
+## Team
+
+Team JOBPLEASE: Uday Meena, Vaibhav Chauhan, Dhruv Shetty and Shashank Katiyar. Built for the WeMakeDevs x AWS Winter Hacks.
+
+Live app: https://master.d16nxj87yj4hjw.amplifyapp.com
