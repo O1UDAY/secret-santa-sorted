@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Authenticator } from '@aws-amplify/ui-react';
 import { santa, myGroups, type MyGroup, type View } from './api';
-import { Bells, Lights, Santa, Snow, Tree } from './Decor';
+import { Bells, Lights, Santa, Sleigh, Snow, Tree } from './Decor';
 import { ChatPanel } from './Chat';
 
 function GiftIcon({ size = 28 }: { size?: number }) {
@@ -365,6 +365,7 @@ function Shell({ signOut }: { signOut?: () => void }) {
   };
   return (
     <>
+      <Sleigh />
       <header className="topbar">
         <a className="brand" href="/" onClick={(e) => { e.preventDefault(); open(null); }}>
           <GiftIcon /> <span>Secret Santa, Sorted</span>
@@ -382,6 +383,7 @@ const authComponents = {
     return (
       <div className="auth-head">
         <Lights />
+        <Sleigh />
         <div className="auth-trees"><Tree /><Tree /></div>
         <GiftIcon size={44} />
         <h1>Secret Santa, Sorted</h1>

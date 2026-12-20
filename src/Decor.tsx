@@ -131,3 +131,47 @@ export function Lights() {
     </div>
   );
 }
+
+function Reindeer({ nose = false }: { nose?: boolean }) {
+  return (
+    <g>
+      <path d="M8 38c6-2 18-2 30 0 8 1 16 0 20-4l6-14c1-3 5-3 6 0l-2 12c8 1 12 6 12 12 0 8-6 12-14 12-4 0-6 2-8 6l-3 14h-6l2-12-18 2-4 10h-6l4-14c-8-2-14-6-18-12z" fill="#8a5a33" />
+      <path d="M72 24l-4-14m4 14l8-12m-8 12l12-6M80 22l2-10" stroke="#6b4226" strokeWidth="3" strokeLinecap="round" fill="none" />
+      <circle cx="84" cy="36" r="2" fill="#26201a" />
+      <circle cx="94" cy="44" r="4.5" fill={nose ? '#e8302f' : '#4a2c17'} />
+      {nose && <circle cx="94" cy="44" r="8" fill="#e8302f" opacity=".25" />}
+    </g>
+  );
+}
+
+/** Santa, his sleigh and two reindeer. Flies across the screen once, left to right. */
+export function Sleigh() {
+  return (
+    <div className="sleigh" aria-hidden="true">
+      <svg viewBox="0 0 440 120" width="380" height="104">
+        <g transform="translate(150 22) scale(.62)"><Reindeer /></g>
+        <g transform="translate(250 22) scale(.62)"><Reindeer nose /></g>
+        <path d="M70 78C180 70 260 60 300 52" stroke="#c98f1e" strokeWidth="2" fill="none" />
+        <g>
+          <path d="M6 54h98c0 20-10 38-34 38H30C14 92 6 76 6 54z" fill="#b8203a" />
+          <path d="M6 54h98v8H6z" fill="#8f1730" />
+          <path d="M0 98c10 6 90 6 108 0 6-2 6-8 0-10" stroke="#e3a83b" strokeWidth="4" fill="none" strokeLinecap="round" />
+          <circle cx="48" cy="40" r="14" fill="#c8102e" />
+          <circle cx="48" cy="34" r="8" fill="#f6c9a4" />
+          <path d="M40 38c0 14 16 14 16 0z" fill="#fff" />
+          <path d="M38 30c2-12 18-12 20 0z" fill="#c8102e" />
+          <circle cx="50" cy="20" r="3.5" fill="#fff" />
+          <g>
+            <rect x="72" y="22" width="14" height="14" rx="2" fill="#4cc38a" stroke="#1f8a58" />
+            <rect x="77" y="22" width="4" height="14" fill="#f0be52" />
+            <rect x="86" y="27" width="12" height="11" rx="2" fill="#5bb5e6" stroke="#2f86b8" />
+            <path d="M68 60C60 44 64 36 76 33h16c12 3 16 11 8 27z" fill="#8a5a33" stroke="#6b4226" strokeWidth="1.5" />
+            <path d="M72 36c4 4 18 4 22 0" stroke="#e3a83b" strokeWidth="3" fill="none" strokeLinecap="round" />
+            <path d="M82 38l-5 6m5-6l5 6" stroke="#e3a83b" strokeWidth="2.5" strokeLinecap="round" />
+            <path d="M70 50c4 2 8 2 12 0" stroke="#b8203a" strokeWidth="3" fill="none" strokeLinecap="round" opacity=".8" />
+          </g>
+        </g>
+      </svg>
+    </div>
+  );
+}
